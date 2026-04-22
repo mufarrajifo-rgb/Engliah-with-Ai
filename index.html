@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="theme-color" content="#0a0e1a"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>Tamil English Coach PRO 🎓</title>
+<link rel="manifest" href="manifest.json"/>
+<meta name="apple-mobile-web-app-title" content="Coach AI"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0a0e1a;--surface:#111827;--surface2:#1c2433;--border:#2a3347;
+  --accent:#6c63ff;--accent2:#00d4aa;--accent3:#ff6b6b;--accent4:#ffd93d;
+  --text:#e8edf5;--text2:#8892a4;--text3:#4a5568;
+  --radius:16px;
+  --grad1:linear-gradient(135deg,#6c63ff,#4ecdc4);
+  --grad2:linear-gradient(135deg,#ff6b6b,#ffd93d);
+  --grad3:linear-gradient(135deg,#00d4aa,#6c63ff);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100dvh;}
+
+/* NAV TABS */
+.nav{display:flex;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;order:2;}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:9px 4px 7px;border:none;background:none;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-size:10px;font-weight:600;color:var(--text2);
+  transition:all .2s;gap:3px;border-top:2px solid transparent;}
+.nav-btn.active{color:var(--accent);border-top-color:var(--accent);}
+.nav-icon{font-size:20px;}
+
+/* PAGES */
+.pages{flex:1;overflow:hidden;order:1;position:relative;}
+.page{position:absolute;inset:0;overflow-y:auto;display:none;flex-direction:column;}
+.page.active{display:flex;}
+.page::-webkit-scrollbar{width:3px;}
+.page::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+/* ── HEADER ── */
+.top-bar{
+  padding:13px 16px;display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;
+  position:sticky;top:0;z-index:10;
+}
+.app-title{font-weight:800;font-size:16px;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.top-right{display:flex;gap:8px;align-items:center;}
+.streak{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;color:#fb923c;}
+.lang-btn{border:none;cursor:pointer;font-weight:700;font-size:11px;padding:5px 11px;border-radius:20px;background:var(--accent);color:#fff;font-family:'Outfit',sans-serif;}
+
+/* ── CHAT PAGE ── */
+.chat-wrap{display:flex;flex-direction:column;flex:1;min-height:0;}
+.quick-bar{display:flex;gap:7px;padding:8px 12px;overflow-x:auto;flex-shrink:0;scrollbar-width:none;border-bottom:1px solid var(--border);}
+.quick-bar::-webkit-scrollbar{display:none;}
+.qbtn{white-space:nowrap;border:1px solid var(--border);background:var(--surface2);color:var(--text2);
+  font-size:11px;padding:5px 12px;border-radius:20px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600;transition:all .2s;flex-shrink:0;}
+.qbtn:active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.chat{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:11px;}
+.chat::-webkit-scrollbar{width:3px;}
+.chat::-webkit-scrollbar-thumb{background:var(--border);}
+.msg-row{display:flex;align-items:flex-end;gap:7px;}
+.msg-row.user{flex-direction:row-reverse;}
+.av{font-size:22px;flex-shrink:0;}
+.bubble{max-width:min(78%,380px);padding:10px 13px;font-size:13.5px;line-height:1.65;word-break:break-word;border-radius:var(--radius);}
+.bubble.bot{background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:4px;}
+.bubble.user{background:linear-gradient(135deg,#6c63ff,#4f46e5);color:#fff;border-bottom-right-radius:4px;}
+.msg-meta{display:flex;justify-content:flex-end;align-items:center;gap:5px;margin-top:5px;}
+.msg-time{font-size:10px;color:var(--text3);}
+.spk-btn{background:none;border:none;cursor:pointer;font-size:13px;opacity:.6;padding:0;}
+.line-err{color:#f87171;font-weight:700;font-size:13px;}
+.line-ok{color:#4ade80;font-weight:700;font-size:13px;}
+.line-ta{color:#fbbf24;font-size:13px;font-family:'Noto Sans Tamil','Outfit',sans-serif;}
+.line-rpt{color:#c084fc;font-style:italic;font-size:13px;}
+.wcard{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 11px;margin:4px 0;}
+.wcard-en{font-weight:700;color:#60a5fa;font-size:13px;}
+.wcard-ta{color:#fbbf24;font-size:12px;font-family:'Noto Sans Tamil','Outfit',sans-serif;}
+.wcard-ex{color:var(--text2);font-size:11px;font-style:italic;}
+.typing{display:flex;gap:4px;align-items:center;padding:2px 0;}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--text2);animation:bounce 1.3s infinite;}
+.typing span:nth-child(2){animation-delay:.2s;}
+.typing span:nth-child(3){animation-delay:.4s;}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);}40%{transform:translateY(-7px);}}
+.input-bar{display:flex;gap:7px;padding:10px 12px;background:var(--surface);border-top:1px solid var(--border);flex-shrink:0;align-items:flex-end;}
+.input-wrap{flex:1;display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:0 4px 0 12px;transition:border-color .2s;}
+.input-wrap:focus-within{border-color:var(--accent);}
+#chatInput{flex:1;background:none;border:none;color:var(--text);font-family:'Outfit',sans-serif;font-size:13.5px;padding:10px 6px 10px 0;outline:none;resize:none;max-height:90px;line-height:1.4;}
+#chatInput::placeholder{color:var(--text3);}
+.icon-btn{width:40px;height:40px;border:none;border-radius:11px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all .2s;color:#fff;flex-shrink:0;}
+
+/* ── PROGRESS PAGE ── */
+.progress-page{padding:16px;}
+.section-title{font-size:14px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:4px;}
+.stat-icon{font-size:24px;}
+.stat-val{font-size:24px;font-weight:800;}
+.stat-lbl{font-size:11px;color:var(--text2);font-weight:500;}
+.chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:20px;}
+.chart-title{font-size:13px;font-weight:700;margin-bottom:14px;}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:100px;}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;}
+.bar{width:100%;border-radius:6px 6px 0 0;min-height:4px;transition:height .5s ease;}
+.bar-lbl{font-size:10px;color:var(--text2);}
+.badges-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;}
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.badge{display:flex;flex-direction:column;align-items:center;gap:5px;opacity:.3;transition:opacity .3s;}
+.badge.earned{opacity:1;}
+.badge-icon{font-size:28px;}
+.badge-name{font-size:10px;color:var(--text2);text-align:center;}
+
+/* ── QUIZ PAGE ── */
+.quiz-page{padding:16px;display:flex;flex-direction:column;gap:14px;}
+.quiz-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;justify-content:space-between;align-items:center;}
+.quiz-score{font-size:22px;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.quiz-progress-bar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;margin-top:6px;}
+.quiz-progress-fill{height:100%;background:var(--grad1);border-radius:3px;transition:width .4s;}
+.quiz-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+.quiz-q{font-size:15px;font-weight:600;line-height:1.5;margin-bottom:14px;}
+.quiz-ta{font-size:12px;color:var(--text2);font-family:'Noto Sans Tamil','Outfit',sans-serif;margin-top:4px;}
+.quiz-opts{display:flex;flex-direction:column;gap:9px;}
+.quiz-opt{padding:12px 15px;border:1px solid var(--border);border-radius:12px;cursor:pointer;
+  font-family:'Outfit',sans-serif;font-size:13.5px;background:var(--surface2);color:var(--text);
+  text-align:left;transition:all .2s;font-weight:500;}
+.quiz-opt:hover{border-color:var(--accent);}
+.quiz-opt.correct{background:#14532d;border-color:#4ade80;color:#4ade80;}
+.quiz-opt.wrong{background:#450a0a;border-color:#f87171;color:#f87171;}
+.quiz-explain{background:var(--surface2);border-radius:12px;padding:12px;font-size:12.5px;color:var(--text2);line-height:1.6;font-family:'Noto Sans Tamil','Outfit',sans-serif;}
+.next-btn{width:100%;padding:13px;border:none;border-radius:12px;background:var(--grad1);color:#fff;
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;}
+.quiz-result{text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px 18px;}
+.result-emoji{font-size:52px;margin-bottom:10px;}
+.result-title{font-size:20px;font-weight:800;margin-bottom:6px;}
+.result-score{font-size:36px;font-weight:800;background:var(--grad1);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.result-msg{font-size:13px;color:var(--text2);margin:8px 0 16px;font-family:'Noto Sans Tamil','Outfit',sans-serif;}
+.restart-btn{padding:12px 28px;border:none;border-radius:12px;background:var(--grad1);color:#fff;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;}
+
+/* ── VOCAB PAGE ── */
+.vocab-page{padding:16px;display:flex;flex-direction:column;gap:14px;}
+.vocab-add{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;}
+.vocab-add-title{font-size:13px;font-weight:700;margin-bottom:10px;color:var(--text2);}
+.vocab-inputs{display:flex;flex-direction:column;gap:8px;}
+.vi{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 13px;
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:13.5px;outline:none;transition:border-color .2s;}
+.vi:focus{border-color:var(--accent);}
+.vi::placeholder{color:var(--text3);}
+.add-btn{width:100%;padding:11px;border:none;border-radius:10px;background:var(--accent);color:#fff;
+  font-family:'Outfit',sans-serif;font-size:13.5px;font-weight:700;cursor:pointer;margin-top:4px;}
+.vocab-list{display:flex;flex-direction:column;gap:9px;}
+.vocab-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:13px 14px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.vocab-item-left{flex:1;}
+.vocab-en{font-size:15px;font-weight:700;color:var(--accent);}
+.vocab-ta{font-size:12px;color:var(--accent4);font-family:'Noto Sans Tamil','Outfit',sans-serif;}
+.vocab-ex{font-size:11.5px;color:var(--text2);margin-top:3px;font-style:italic;}
+.vocab-actions{display:flex;gap:6px;flex-shrink:0;}
+.va-btn{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 8px;cursor:pointer;font-size:14px;}
+.empty-state{text-align:center;padding:32px 16px;color:var(--text2);}
+.empty-icon{font-size:40px;margin-bottom:10px;}
+.empty-text{font-size:13px;}
+
+/* ── LEVEL TEST PAGE ── */
+.level-page{padding:16px;display:flex;flex-direction:column;gap:14px;}
+.level-intro{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;}
+.level-intro-icon{font-size:44px;margin-bottom:8px;}
+.level-intro-title{font-size:17px;font-weight:800;margin-bottom:6px;}
+.level-intro-sub{font-size:12.5px;color:var(--text2);line-height:1.6;font-family:'Noto Sans Tamil','Outfit',sans-serif;}
+.start-test-btn{width:100%;padding:13px;border:none;border-radius:12px;background:var(--grad2);color:#fff;
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px;}
+.level-result{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px;text-align:center;}
+.level-badge{font-size:52px;margin-bottom:8px;}
+.level-name{font-size:22px;font-weight:800;margin-bottom:6px;}
+.level-desc{font-size:13px;color:var(--text2);line-height:1.6;font-family:'Noto Sans Tamil','Outfit',sans-serif;}
+.level-bar-wrap{margin:14px 0;}
+.level-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:5px;}
+.level-bar{height:10px;background:var(--surface2);border-radius:5px;overflow:hidden;}
+.level-bar-fill{height:100%;border-radius:5px;transition:width 1s ease;}
+
+/* Toast */
+.toast{position:fixed;bottom:75px;left:50%;transform:translateX(-50%) translateY(10px);
+  background:var(--surface);border:1px solid var(--border);color:var(--text);
+  padding:8px 18px;border-radius:20px;font-size:12px;opacity:0;transition:all .3s;
+  pointer-events:none;z-index:999;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* listening pulse */
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5);}50%{box-shadow:0 0 0 8px rgba(239,68,68,0);}}
+@keyframes pulse2{0%,100%{opacity:1;}50%{opacity:.5;}}
+.listening{animation:pulse 1s infinite;}
+
+@media(min-width:700px){
+  body{align-items:center;background:#050810;}
+  .pages,.nav{max-width:480px;width:100%;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(108,99,255,.08),transparent 60%),radial-gradient(ellipse at 70% 50%,rgba(0,212,170,.06),transparent 60%);}
+}
+</style>
+</head>
+<body>
+
+
+<!-- API KEY SETUP MODAL -->
+<div id="apiModal" style="
+  position:fixed;inset:0;background:#0a0e1a;z-index:9999;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;font-family:'Outfit',sans-serif;
+">
+  <div style="max-width:380px;width:100%;background:#111827;border:1px solid #2a3347;border-radius:20px;padding:28px;text-align:center;">
+    <div style="font-size:52px;margin-bottom:12px;">🎓</div>
+    <div style="font-size:20px;font-weight:800;background:linear-gradient(135deg,#6c63ff,#4ecdc4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px;">Coach AI PRO</div>
+    <div style="font-size:13px;color:#8892a4;margin-bottom:20px;line-height:1.6;">
+      Tamil & English AI Coach<br>
+      <span style="font-family:'Noto Sans Tamil',sans-serif;">தொடங்க API Key உள்ளிடவும்</span>
+    </div>
+    
+    <div style="background:#1c2433;border:1px solid #2a3347;border-radius:12px;padding:14px;margin-bottom:16px;text-align:left;">
+      <div style="font-size:11px;color:#6c63ff;font-weight:700;margin-bottom:8px;">📋 API Key எங்கே கிடைக்கும்?</div>
+      <div style="font-size:12px;color:#8892a4;line-height:1.7;">
+        1. <a href="https://console.anthropic.com" target="_blank" style="color:#6c63ff;">console.anthropic.com</a> செல்லுங்கள்<br>
+        2. Sign up / Login செய்யுங்கள்<br>
+        3. API Keys → Create Key<br>
+        4. Key copy செய்து கீழே paste செய்யுங்கள்
+      </div>
+    </div>
+
+    <input id="apiKeyInput" type="password"
+      placeholder="sk-ant-api03-..."
+      style="width:100%;background:#1c2433;border:1px solid #2a3347;border-radius:10px;
+             padding:12px 14px;color:#e8edf5;font-family:'Outfit',sans-serif;
+             font-size:13px;outline:none;margin-bottom:12px;box-sizing:border-box;"
+      onkeydown="if(event.key==='Enter') saveApiKey()"
+    />
+    
+    <div id="apiError" style="color:#f87171;font-size:12px;margin-bottom:10px;display:none;">
+      ❌ Invalid key. Please check and try again.
+    </div>
+
+    <button onclick="saveApiKey()" style="
+      width:100%;padding:13px;border:none;border-radius:12px;
+      background:linear-gradient(135deg,#6c63ff,#4ecdc4);
+      color:#fff;font-family:'Outfit',sans-serif;font-size:14px;font-weight:700;cursor:pointer;
+    ">🚀 Start Learning!</button>
+    
+    <div style="font-size:11px;color:#4a5568;margin-top:12px;line-height:1.6;">
+      🔒 உங்கள் key உங்கள் device-ல் மட்டுமே சேமிக்கப்படும்.<br>
+      Your key is stored only on your device.
+    </div>
+  </div>
+</div>
+
+<div class="pages" id="pages">
+
+  <!-- ══ PAGE 1: CHAT ══ -->
+  <div class="page active" id="page-chat">
+    <div class="top-bar">
+      <span class="app-title">🎓 Coach AI PRO</span>
+      <div class="top-right">
+        <div class="streak">🔥 <span id="streakNum">1</span>d</div>
+        <div id="voiceIndicator" style="display:none;background:#14532d;border:1px solid #4ade80;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700;color:#4ade80;animation:pulse2 1s infinite;">🔊 Speaking</div>
+        <button class="lang-btn" id="langBtn" onclick="toggleLang()">🇮🇳 Tamil</button>
+      </div>
+    </div>
+    <div class="chat-wrap">
+      <div class="quick-bar">
+        <button class="qbtn" onclick="qs('daily')">📚 Daily Lesson</button>
+        <button class="qbtn" onclick="qs('grammar')">✍️ Grammar</button>
+        <button class="qbtn" onclick="qs('speaking')">🎙 Speaking</button>
+        <button class="qbtn" onclick="qs('phrases')">💬 Phrases</button>
+        <button class="qbtn" onclick="qs('interview')">💼 Interview</button>
+        <button class="qbtn" id="autoSpeakBtn" onclick="toggleAutoSpeak()" style="border-color:#6c63ff;color:#a78bfa;">🔊 Auto-Speak: ON</button>
+      </div>
+      <div class="chat" id="chatBox"></div>
+      <div class="input-bar">
+        <button class="icon-btn" id="micBtn" onclick="startVoice()" style="background:#1c2433;" title="Voice Input (English/Tamil)">🎤</button>
+        <div class="input-wrap">
+          <textarea id="chatInput" rows="1" placeholder="Type in English..." oninput="autoResize(this)" onkeydown="handleKey(event)"></textarea>
+        </div>
+        <button class="icon-btn" onclick="sendChat()" style="background:#6c63ff;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 2: PROGRESS ══ -->
+  <div class="page" id="page-progress">
+    <div class="top-bar"><span class="app-title">📊 My Progress</span></div>
+    <div class="progress-page">
+      <div class="section-title">Statistics</div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-icon">💬</div><div class="stat-val" id="statMsgs">0</div><div class="stat-lbl">Messages Sent</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-val" id="statCorrect">0</div><div class="stat-lbl">Corrections Learned</div></div>
+        <div class="stat-card"><div class="stat-icon">📖</div><div class="stat-val" id="statWords">0</div><div class="stat-lbl">Words Saved</div></div>
+        <div class="stat-card"><div class="stat-icon">🏆</div><div class="stat-val" id="statQuiz">0%</div><div class="stat-lbl">Quiz Accuracy</div></div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-title">📈 Weekly Activity</div>
+        <div class="bar-chart" id="weekChart"></div>
+      </div>
+      <div class="badges-wrap">
+        <div class="chart-title">🏅 Badges</div>
+        <div class="badge-grid" id="badgeGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 3: QUIZ ══ -->
+  <div class="page" id="page-quiz">
+    <div class="top-bar"><span class="app-title">🏆 Grammar Quiz</span></div>
+    <div class="quiz-page" id="quizContent"></div>
+  </div>
+
+  <!-- ══ PAGE 4: VOCAB ══ -->
+  <div class="page" id="page-vocab">
+    <div class="top-bar"><span class="app-title">📝 Vocabulary Book</span></div>
+    <div class="vocab-page">
+      <div class="vocab-add">
+        <div class="vocab-add-title">➕ புதிய வார்த்தை சேர்க்கவும்</div>
+        <div class="vocab-inputs">
+          <input class="vi" id="vEn" placeholder="English word (e.g. Beautiful)" />
+          <input class="vi" id="vTa" placeholder="Tamil meaning (தமிழ் அர்த்தம்)" />
+          <input class="vi" id="vEx" placeholder="Example sentence" />
+          <button class="add-btn" onclick="addWord()">✅ Save Word</button>
+        </div>
+      </div>
+      <div id="vocabList"></div>
+    </div>
+  </div>
+
+  <!-- ══ PAGE 5: LEVEL TEST ══ -->
+  <div class="page" id="page-level">
+    <div class="top-bar"><span class="app-title">🎯 Level Test</span></div>
+    <div class="level-page" id="levelContent"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="nav">
+  <button class="nav-btn active" onclick="showPage('chat',this)"><div class="nav-icon">💬</div>Chat</button>
+  <button class="nav-btn" onclick="showPage('progress',this)"><div class="nav-icon">📊</div>Progress</button>
+  <button class="nav-btn" onclick="showPage('quiz',this)"><div class="nav-icon">🏆</div>Quiz</button>
+  <button class="nav-btn" onclick="showPage('vocab',this)"><div class="nav-icon">📝</div>Vocab</button>
+  <button class="nav-btn" onclick="showPage('level',this)"><div class="nav-icon">🎯</div>Level</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────
+let isTamilMode = true;
+let chatHistory = [];
+let stats = JSON.parse(localStorage.getItem('coachStats') || '{"msgs":0,"correct":0,"quizTotal":0,"quizRight":0}');
+let vocab = JSON.parse(localStorage.getItem('coachVocab') || '[]');
+let streak = parseInt(localStorage.getItem('coachStreak') || '1');
+let weekData = JSON.parse(localStorage.getItem('weekData') || '[0,0,0,0,0,0,0]');
+let isListening = false;
+let recognition = null;
+let quizQuestions = [], quizIndex = 0, quizScore = 0, quizAnswered = false;
+let levelQuestions = [], levelIndex = 0, levelScore = 0;
+
+// ─── INIT ────────────────────────────────────────────────────
+
+// ─── API KEY MANAGEMENT ──────────────────────────────────────
+let userApiKey = localStorage.getItem('coachApiKey') || '';
+
+function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key.startsWith('sk-ant-')) {
+    document.getElementById('apiError').style.display = 'block';
+    return;
+  }
+  userApiKey = key;
+  localStorage.setItem('coachApiKey', key);
+  document.getElementById('apiModal').style.display = 'none';
+  showToast('✅ API Key saved! Let\'s start learning!');
+}
+
+function checkApiKey() {
+  if (userApiKey && userApiKey.startsWith('sk-ant-')) {
+    document.getElementById('apiModal').style.display = 'none';
+  }
+}
+
+window.onload = () => {
+  checkApiKey();
+  document.getElementById('streakNum').textContent = streak;
+  updateStreak();
+  addMsg('bot','Hi! 😊 இன்று எப்படி இருக்கிறீர்கள்?\n\nTell me about your day! What did you do today?');
+  renderVocab();
+  renderProgress();
+  initQuiz();
+  initLevel();
+};
+
+function updateStreak(){
+  const last = localStorage.getItem('lastVisit');
+  const today = new Date().toDateString();
+  if(last !== today){
+    if(last === new Date(Date.now()-86400000).toDateString()) streak++;
+    else if(!last) streak = 1;
+    localStorage.setItem('lastVisit',today);
+    localStorage.setItem('coachStreak',streak);
+    document.getElementById('streakNum').textContent = streak;
+    const d = new Date().getDay();
+    weekData[d] = (weekData[d]||0)+1;
+    localStorage.setItem('weekData',JSON.stringify(weekData));
+  }
+}
+
+function saveStats(){ localStorage.setItem('coachStats',JSON.stringify(stats)); }
+
+// ─── PAGE NAV ────────────────────────────────────────────────
+function showPage(name, btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='progress') renderProgress();
+  if(name==='vocab') renderVocab();
+}
+
+// ─── SYSTEM PROMPT ────────────────────────────────────────────
+function getSys(){
+  return `You are "Coach AI", a warm English speaking coach for Tamil users.
+
+When user makes a grammar mistake use EXACTLY:
+❌ Wrong: [sentence]
+✅ Correct: [corrected]
+💡 ${isTamilMode?'Tamil விளக்கம்':'Explanation'}: [${isTamilMode?'Tamil explanation':'English explanation'}]
+🔄 Repeat: Please try again!
+
+For daily lessons give 3 word cards:
+📖 Word: [word]
+🇮🇳 Tamil: [meaning]
+✏️ Example: [sentence]
+
+Rules: simple English (A2-B1), always end with a question, be encouraging, max 150 words unless lesson. ${isTamilMode?'Explain in Tamil.':'English only.'}`;
+}
+
+// ─── CHAT ────────────────────────────────────────────────────
+const quickMap = {
+  daily:"Give me today's daily English lesson with 3 new words and Tamil meanings",
+  grammar:"Teach me one important English grammar rule with Tamil explanation",
+  speaking:"Give me a speaking practice topic to talk about for 1 minute",
+  phrases:"Teach me 5 useful English phrases for daily life with Tamil meaning",
+  interview:"Teach me 3 important English sentences used in job interviews"
+};
+function qs(k){ sendChat(quickMap[k]); }
+
+async function sendChat(override){
+  const inp = document.getElementById('chatInput');
+  const text = (override||inp.value).trim();
+  if(!text) return;
+  inp.value=''; inp.style.height='';
+  addMsg('user',text);
+  chatHistory.push({role:'user',content:text});
+  stats.msgs++; saveStats();
+  weekData[new Date().getDay()]++;
+  localStorage.setItem('weekData',JSON.stringify(weekData));
+  showTyping();
+  try{
+    const r = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': userApiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-request-allowed': 'true'
+      },
+      body:JSON.stringify({model:'claude-sonnet-4-5-20251001',max_tokens:1000,system:getSys(),messages:chatHistory})
+    });
+    const d = await r.json();
+    const reply = d.content?.[0]?.text||"Sorry, try again!";
+    hideTyping();
+    chatHistory.push({role:'assistant',content:reply});
+    if(chatHistory.length>20) chatHistory=chatHistory.slice(-20);
+    if(reply.includes('❌')){ stats.correct++; saveStats(); }
+    addMsg('bot',reply);
+    if(autoSpeak) speakText(reply);
+    // Show speaking indicator
+    const vi = document.getElementById('voiceIndicator');
+    if(vi){ vi.style.display='block'; setTimeout(()=>vi.style.display='none', reply.length * 55); }
+  }catch(e){
+    hideTyping();
+    addMsg('bot','⚠️ Connection error. Please try again.');
+  }
+}
+
+function addMsg(role,text){
+  const box = document.getElementById('chatBox');
+  const row = document.createElement('div');
+  row.className=`msg-row ${role}`;
+  const av=document.createElement('div'); av.className='av'; av.textContent=role==='bot'?'🤖':'👤';
+  const bub=document.createElement('div'); bub.className=`bubble ${role}`;
+  const ct=document.createElement('div'); ct.innerHTML=fmtText(text);
+  const meta=document.createElement('div'); meta.className='msg-meta';
+  const t=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  meta.innerHTML=`<span class="msg-time">${t}</span>`;
+  if(role==='bot'){const s=document.createElement('button');s.className='spk-btn';s.textContent='🔊';s.onclick=()=>speakText(text);meta.appendChild(s);}
+  bub.appendChild(ct); bub.appendChild(meta);
+  if(role==='bot'){row.appendChild(av);row.appendChild(bub);}
+  else{row.appendChild(bub);row.appendChild(av);}
+  box.appendChild(row);
+  row.scrollIntoView({behavior:'smooth',block:'end'});
+}
+
+let typingRow=null;
+function showTyping(){
+  const box=document.getElementById('chatBox');
+  const r=document.createElement('div'); r.className='msg-row'; r.id='typingRow';
+  r.innerHTML='<div class="av">🤖</div><div class="bubble bot"><div class="typing"><span></span><span></span><span></span></div></div>';
+  box.appendChild(r); r.scrollIntoView({behavior:'smooth',block:'end'});
+}
+function hideTyping(){ const e=document.getElementById('typingRow'); if(e)e.remove(); }
+
+function fmtText(text){
+  return text.split('\n').map(line=>{
+    const l=line.trim();
+    if(!l) return '<div style="height:4px"></div>';
+    if(l.startsWith('❌')) return `<div class="line-err">${esc(l)}</div>`;
+    if(l.startsWith('✅')) return `<div class="line-ok">${esc(l)}</div>`;
+    if(l.startsWith('💡')) return `<div class="line-ta">${esc(l)}</div>`;
+    if(l.startsWith('🔄')) return `<div class="line-rpt">${esc(l)}</div>`;
+    if(l.startsWith('📖 Word:')){return `<div class="wcard"><span class="wcard-en">📖 ${esc(l.replace('📖 Word:','').trim())}</span>`;}
+    if(l.startsWith('🇮🇳 Tamil:')) return `<span class="wcard-ta">${esc(l)}</span>`;
+    if(l.startsWith('✏️ Example:')) return `<span class="wcard-ex">${esc(l)}</span></div>`;
+    return `<div>${esc(l)}</div>`;
+  }).join('');
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// ─── VOICE ────────────────────────────────────────────────────
+function startVoice(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){showToast('❌ Use Chrome for voice input');return;}
+  if(isListening){recognition?.stop();return;}
+  recognition=new SR(); recognition.lang = isTamilMode ? 'ta-IN' : 'en-US'; recognition.interimResults=false;
+  const btn=document.getElementById('micBtn');
+  recognition.onstart=()=>{isListening=true;btn.textContent='🔴';btn.style.background='#7f1d1d';btn.classList.add('listening');};
+  recognition.onresult=(e)=>{document.getElementById('chatInput').value=e.results[0][0].transcript;autoResize(document.getElementById('chatInput'));};
+  recognition.onerror=()=>showToast('❌ Voice error');
+  recognition.onend=()=>{isListening=false;btn.textContent='🎤';btn.style.background='#1c2433';btn.classList.remove('listening');};
+  recognition.start();
+}
+// ── BILINGUAL VOICE ENGINE ──────────────────────────────
+let tamilVoice = null, englishVoice = null;
+
+function loadVoices() {
+  const voices = window.speechSynthesis.getVoices();
+  // Tamil voice — look for ta-IN or Tamil
+  tamilVoice = voices.find(v => v.lang === 'ta-IN') ||
+               voices.find(v => v.lang.startsWith('ta')) ||
+               voices.find(v => v.name.toLowerCase().includes('tamil')) || null;
+  // English voice — prefer Indian English for familiarity
+  englishVoice = voices.find(v => v.lang === 'en-IN') ||
+                 voices.find(v => v.lang === 'en-US') ||
+                 voices.find(v => v.lang.startsWith('en')) || null;
+}
+if (window.speechSynthesis) {
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+  loadVoices();
+}
+
+// Detect if a segment is Tamil script
+function isTamil(text) {
+  return /[\u0B80-\u0BFF]/.test(text);
+}
+
+// Split text into Tamil and English segments
+function splitBilingual(text) {
+  // Clean emojis and symbols
+  const clean = text.replace(/[❌✅💡🔄📖🇮🇳✏️😊🎉👏⚠️🔊📚✍️🎙💬💼📖⭐🏆🌱📗📘📙]/g, '')
+                    .replace(/Wrong:|Correct:|Tamil விளக்கம்:|Explanation:|Repeat:|Word:|Tamil:|Example:/g, '')
+                    .trim();
+  
+  // Split by newline and spaces into chunks, detect language per chunk
+  const segments = [];
+  // Split on sentence boundaries
+  const parts = clean.split(/([।.!?\n]+)/);
+  let current = { text: '', lang: 'en' };
+  
+  for (let part of parts) {
+    if (!part.trim()) continue;
+    const lang = isTamil(part) ? 'ta' : 'en';
+    if (lang !== current.lang && current.text.trim()) {
+      segments.push({ ...current });
+      current = { text: part + ' ', lang };
+    } else {
+      current.lang = lang;
+      current.text += part + ' ';
+    }
+  }
+  if (current.text.trim()) segments.push(current);
+  return segments;
+}
+
+function speakText(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  loadVoices();
+  
+  const segments = splitBilingual(text);
+  if (!segments.length) return;
+
+  // Chain utterances sequentially
+  function speakSegment(i) {
+    if (i >= segments.length) return;
+    const seg = segments[i];
+    if (!seg.text.trim()) { speakSegment(i+1); return; }
+    
+    const u = new SpeechSynthesisUtterance(seg.text.trim());
+    
+    if (seg.lang === 'ta' && tamilVoice) {
+      u.voice = tamilVoice;
+      u.lang = 'ta-IN';
+      u.rate = 0.82;
+      u.pitch = 1.1;
+    } else {
+      if (englishVoice) u.voice = englishVoice;
+      u.lang = englishVoice?.lang || 'en-IN';
+      u.rate = 0.88;
+      u.pitch = 1.05;
+    }
+    u.onend = () => speakSegment(i + 1);
+    u.onerror = () => speakSegment(i + 1);
+    window.speechSynthesis.speak(u);
+  }
+  speakSegment(0);
+}
+let autoSpeak = true;
+function toggleAutoSpeak(){
+  autoSpeak = !autoSpeak;
+  const btn = document.getElementById('autoSpeakBtn');
+  if(autoSpeak){ btn.textContent='🔊 Auto-Speak: ON'; btn.style.color='#a78bfa'; btn.style.borderColor='#6c63ff'; }
+  else { btn.textContent='🔇 Auto-Speak: OFF'; btn.style.color='var(--text2)'; btn.style.borderColor='var(--border)'; }
+  showToast(autoSpeak ? '🔊 Voice ON' : '🔇 Voice OFF');
+}
+
+function toggleLang(){
+  isTamilMode=!isTamilMode;
+  const b=document.getElementById('langBtn');
+  b.style.background=isTamilMode?'#6c63ff':'#00d4aa';
+  b.textContent=isTamilMode?'🇮🇳 Tamil':'🇬🇧 English';
+  showToast(isTamilMode?'✅ Tamil mode on':'✅ English only mode');
+}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,90)+'px';}
+
+// ─── PROGRESS ─────────────────────────────────────────────────
+const BADGES=[
+  {icon:'🌱',name:'Beginner',need:1,key:'msgs'},
+  {icon:'💬',name:'Chatter',need:20,key:'msgs'},
+  {icon:'✅',name:'Learner',need:5,key:'correct'},
+  {icon:'📖',name:'Vocab Star',need:5,key:'words'},
+  {icon:'🏆',name:'Quiz Pro',need:3,key:'quiz'},
+  {icon:'🔥',name:'Streak 7',need:7,key:'streak'},
+  {icon:'🎓',name:'Graduate',need:50,key:'msgs'},
+  {icon:'⭐',name:'All Star',need:100,key:'msgs'},
+];
+function renderProgress(){
+  document.getElementById('statMsgs').textContent=stats.msgs;
+  document.getElementById('statCorrect').textContent=stats.correct;
+  document.getElementById('statWords').textContent=vocab.length;
+  const acc=stats.quizTotal?Math.round(stats.quizRight/stats.quizTotal*100):0;
+  document.getElementById('statQuiz').textContent=acc+'%';
+  // bar chart
+  const days=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  const max=Math.max(...weekData,1);
+  const chart=document.getElementById('weekChart');
+  chart.innerHTML=days.map((d,i)=>{
+    const h=Math.round((weekData[i]/max)*90);
+    const today=new Date().getDay()===i;
+    return `<div class="bar-col"><div class="bar" style="height:${h}px;background:${today?'linear-gradient(180deg,#6c63ff,#4ecdc4)':'#2a3347'}"></div><div class="bar-lbl">${d}</div></div>`;
+  }).join('');
+  // badges
+  const bg=document.getElementById('badgeGrid');
+  bg.innerHTML=BADGES.map(b=>{
+    let val=0;
+    if(b.key==='msgs') val=stats.msgs;
+    else if(b.key==='correct') val=stats.correct;
+    else if(b.key==='words') val=vocab.length;
+    else if(b.key==='quiz') val=stats.quizRight;
+    else if(b.key==='streak') val=streak;
+    const earned=val>=b.need;
+    return `<div class="badge ${earned?'earned':''}"><div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div></div>`;
+  }).join('');
+}
+
+// ─── QUIZ ─────────────────────────────────────────────────────
+const ALL_QUESTIONS=[
+  {q:"Choose the correct sentence:",ta:"சரியான வாக்கியம் தேர்ந்தெடு",opts:["She don't like coffee","She doesn't like coffee","She not like coffee","She not likes coffee"],ans:1,exp:"'She' என்றால் 'does not' (doesn't) பயன்படுத்த வேண்டும். 'Don't' பயன்படுத்தக்கூடாது."},
+  {q:"Fill in the blank: I ___ to school yesterday.",ta:"நேற்று பள்ளிக்கு ___ சென்றேன்",opts:["go","goes","went","going"],ans:2,exp:"'Yesterday' என்றால் past tense. 'Go' → 'went' ஆகும்."},
+  {q:"Which is correct?",ta:"சரியான வாக்கியம் எது?",opts:["He have a car","He has a car","He having a car","He is have a car"],ans:1,exp:"'He/She/It' உடன் 'has' பயன்படுத்த வேண்டும், 'have' அல்ல."},
+  {q:"Choose the correct question:",ta:"சரியான கேள்வி எது?",opts:["Where you are going?","Where are you going?","Where going you are?","You are going where?"],ans:1,exp:"கேள்வியில் 'are' subject-க்கு முன் வர வேண்டும்: 'Where are you going?'"},
+  {q:"Select the correct plural:",ta:"சரியான பன்மை தேர்க",opts:["Childs","Childrens","Children","Childeren"],ans:2,exp:"'Child' இன் plural 'children'. ஒழுங்கற்ற plural ஆகும்."},
+  {q:"I ___ eating lunch right now.",ta:"நான் இப்போது சாப்பிட்டுக்கொண்டிருக்கிறேன்",opts:["am","is","are","be"],ans:0,exp:"'I' உடன் எப்போதும் 'am' பயன்படுத்த வேண்டும்."},
+  {q:"They ___ finished the work.",ta:"அவர்கள் வேலையை முடித்துவிட்டார்கள்",opts:["has","have","had been","is"],ans:1,exp:"'They' உடன் 'have' பயன்படுத்த வேண்டும் (present perfect)."},
+  {q:"She is ___ than her sister.",ta:"அவள் தன் அக்காவை விட ___",opts:["tall","taller","tallest","more tall"],ans:1,exp:"இரண்டு பொருட்களை ஒப்பிடும்போது '-er' comparative form பயன்படுத்த வேண்டும்."},
+  {q:"Choose the correct spelling:",ta:"சரியான எழுத்துப்பிழை இல்லாத வார்த்தை:",opts:["Recieve","Receive","Recive","Receve"],ans:1,exp:"'i before e except after c' விதி: Receive — c-க்கு பிறகு ei வரும்."},
+  {q:"___ you like some tea?",ta:"உங்களுக்கு தேநீர் வேண்டுமா?",opts:["Do","Would","Will","Are"],ans:1,exp:"பொறுமையான கோரிக்கைக்கு 'Would you like' பயன்படுத்தப்படும்."},
+];
+
+function initQuiz(){
+  quizQuestions=[...ALL_QUESTIONS].sort(()=>Math.random()-.5).slice(0,7);
+  quizIndex=0; quizScore=0; quizAnswered=false;
+  renderQuiz();
+}
+
+function renderQuiz(){
+  const c=document.getElementById('quizContent');
+  if(quizIndex>=quizQuestions.length){
+    const pct=Math.round(quizScore/quizQuestions.length*100);
+    stats.quizTotal+=quizQuestions.length; stats.quizRight+=quizScore; saveStats();
+    let emoji='😊',title='Good Try!',msg='மேலும் practice செய்யுங்கள்!';
+    if(pct>=80){emoji='🏆';title='Excellent!';msg='மிகவும் அருமை! நீங்கள் grammar நன்றாக அறிவீர்கள்!';}
+    else if(pct>=50){emoji='👏';title='Good Job!';msg='நல்ல முயற்சி! இன்னும் கொஞ்சம் practice செய்யுங்கள்.';}
+    c.innerHTML=`<div class="quiz-result"><div class="result-emoji">${emoji}</div><div class="result-title">${title}</div><div class="result-score">${quizScore}/${quizQuestions.length}</div><div class="result-msg">${msg}</div><button class="restart-btn" onclick="initQuiz()">🔄 Try Again</button></div>`;
+    return;
+  }
+  const q=quizQuestions[quizIndex];
+  c.innerHTML=`
+    <div class="quiz-header">
+      <div><div style="font-size:12px;color:var(--text2);font-weight:600;">Question ${quizIndex+1} of ${quizQuestions.length}</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${(quizIndex/quizQuestions.length)*100}%"></div></div></div>
+      <div class="quiz-score">⭐ ${quizScore}</div>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-ta">${q.ta}</div>
+      <div class="quiz-opts" id="quizOpts">
+        ${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerQuiz(${i})">${o}</button>`).join('')}
+      </div>
+    </div>`;
+}
+
+function answerQuiz(i){
+  if(quizAnswered) return;
+  quizAnswered=true;
+  const q=quizQuestions[quizIndex];
+  const opts=document.querySelectorAll('.quiz-opt');
+  opts[i].classList.add(i===q.ans?'correct':'wrong');
+  if(i!==q.ans) opts[q.ans].classList.add('correct');
+  if(i===q.ans) quizScore++;
+  const c=document.getElementById('quizContent');
+  const card=c.querySelector('.quiz-card');
+  const exp=document.createElement('div'); exp.className='quiz-explain';
+  exp.textContent='💡 '+q.exp; card.appendChild(exp);
+  const nb=document.createElement('button'); nb.className='next-btn';
+  nb.textContent=quizIndex+1>=quizQuestions.length?'📊 See Results →':'Next Question →';
+  nb.onclick=()=>{ quizIndex++; quizAnswered=false; renderQuiz(); };
+  c.appendChild(nb);
+}
+
+// ─── VOCAB ────────────────────────────────────────────────────
+function addWord(){
+  const en=document.getElementById('vEn').value.trim();
+  const ta=document.getElementById('vTa').value.trim();
+  const ex=document.getElementById('vEx').value.trim();
+  if(!en||!ta){showToast('❌ English & Tamil required!');return;}
+  vocab.unshift({en,ta,ex,id:Date.now()});
+  localStorage.setItem('coachVocab',JSON.stringify(vocab));
+  document.getElementById('vEn').value='';
+  document.getElementById('vTa').value='';
+  document.getElementById('vEx').value='';
+  renderVocab(); showToast('✅ Word saved!');
+}
+
+function deleteWord(id){
+  vocab=vocab.filter(w=>w.id!==id);
+  localStorage.setItem('coachVocab',JSON.stringify(vocab));
+  renderVocab();
+}
+
+function renderVocab(){
+  const list=document.getElementById('vocabList');
+  if(vocab.length===0){
+    list.innerHTML=`<div class="empty-state"><div class="empty-icon">📖</div><div class="empty-text">இன்னும் வார்த்தைகள் சேர்க்கவில்லை.<br>மேலே உள்ள form-ல் சேர்க்கவும்!</div></div>`;
+    return;
+  }
+  list.innerHTML=`<div class="vocab-list">${vocab.map(w=>`
+    <div class="vocab-item">
+      <div class="vocab-item-left">
+        <div class="vocab-en">${esc(w.en)}</div>
+        <div class="vocab-ta">${esc(w.ta)}</div>
+        ${w.ex?`<div class="vocab-ex">${esc(w.ex)}</div>`:''}
+      </div>
+      <div class="vocab-actions">
+        <button class="va-btn" onclick="speakText('${w.en.replace(/'/g,"\\'")}')">🔊</button>
+        <button class="va-btn" onclick="deleteWord(${w.id})">🗑️</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+
+// ─── LEVEL TEST ────────────────────────────────────────────────
+const LEVEL_QS=[
+  {q:"I ___ a student.",opts:["am","is","are","be"],ans:0},
+  {q:"She ___ to school every day.",opts:["go","goes","going","went"],ans:1},
+  {q:"They ___ playing football now.",opts:["is","am","are","be"],ans:2},
+  {q:"I ___ the movie last night.",opts:["watch","watches","watched","watching"],ans:2},
+  {q:"By next year, I ___ here for 5 years.",opts:["will work","will be working","will have worked","work"],ans:2},
+  {q:"___ you mind closing the window?",opts:["Do","Would","Will","Can"],ans:1},
+  {q:"The report ___ by tomorrow.",opts:["will finish","will be finished","is finishing","finishes"],ans:1},
+  {q:"I wish I ___ more time.",opts:["have","had","has","having"],ans:1},
+  {q:"Not only ___ he rude, but also dishonest.",opts:["was","is","were","be"],ans:0},
+  {q:"She suggested that he ___ a doctor.",opts:["saw","see","sees","will see"],ans:1},
+];
+
+function initLevel(){
+  const c=document.getElementById('levelContent');
+  c.innerHTML=`
+    <div class="level-intro">
+      <div class="level-intro-icon">🎯</div>
+      <div class="level-intro-title">English Level Test</div>
+      <div class="level-intro-sub">உங்கள் English அளவை அறிய 10 கேள்விகளுக்கு பதிலளிக்கவும்.<br>Answer 10 questions to find your English level!</div>
+      <button class="start-test-btn" onclick="startLevel()">🚀 Start Test</button>
+    </div>`;
+}
+
+function startLevel(){
+  levelIndex=0; levelScore=0;
+  renderLevel();
+}
+
+function renderLevel(){
+  const c=document.getElementById('levelContent');
+  if(levelIndex>=LEVEL_QS.length){
+    const pct=Math.round(levelScore/LEVEL_QS.length*100);
+    let badge,name,color,desc;
+    if(pct<30){badge='🌱';name='Beginner (A1)';color='#4ade80';desc='நீங்கள் இன்னும் ஆரம்ப நிலையில் உள்ளீர்கள். Basic English தொடங்குங்கள்!';}
+    else if(pct<50){badge='📗';name='Elementary (A2)';color='#60a5fa';desc='நல்ல ஆரம்பம்! Daily conversation practice செய்யுங்கள்.';}
+    else if(pct<70){badge='📘';name='Intermediate (B1)';color='#a78bfa';desc='நல்ல நிலை! Grammar மேலும் வலுப்படுத்துங்கள்.';}
+    else if(pct<85){badge='📙';name='Upper-Intermediate (B2)';color='#fbbf24';desc='மிகவும் நல்லது! Advanced topics கற்கலாம்.';}
+    else{badge='🏆';name='Advanced (C1)';color='#f472b6';desc='அருமை! நீங்கள் English-ல் மிகவும் திறமைசாலி!';}
+    c.innerHTML=`
+      <div class="level-result">
+        <div class="level-badge">${badge}</div>
+        <div class="level-name" style="color:${color}">${name}</div>
+        <div class="level-bar-wrap">
+          <div class="level-label"><span>Score</span><span>${pct}%</span></div>
+          <div class="level-bar"><div class="level-bar-fill" id="lvlFill" style="width:0;background:${color}"></div></div>
+        </div>
+        <div class="level-desc">${desc}</div>
+        <button class="start-test-btn" style="margin-top:14px" onclick="initLevel()">🔄 Test Again</button>
+      </div>`;
+    setTimeout(()=>{ document.getElementById('lvlFill').style.width=pct+'%'; },100);
+    return;
+  }
+  const q=LEVEL_QS[levelIndex];
+  c.innerHTML=`
+    <div class="quiz-header">
+      <div><div style="font-size:12px;color:var(--text2);font-weight:600;">Question ${levelIndex+1} of ${LEVEL_QS.length}</div>
+      <div class="quiz-progress-bar"><div class="quiz-progress-fill" style="width:${(levelIndex/LEVEL_QS.length)*100}%"></div></div></div>
+      <div class="quiz-score">✅ ${levelScore}</div>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-q" style="font-size:16px">${q.q}</div>
+      <div class="quiz-opts" style="margin-top:14px">
+        ${q.opts.map((o,i)=>`<button class="quiz-opt" onclick="answerLevel(${i})">${o}</button>`).join('')}
+      </div>
+    </div>`;
+}
+
+function answerLevel(i){
+  const q=LEVEL_QS[levelIndex];
+  const opts=document.querySelectorAll('.quiz-opt');
+  opts[i].classList.add(i===q.ans?'correct':'wrong');
+  if(i!==q.ans) opts[q.ans].classList.add('correct');
+  if(i===q.ans) levelScore++;
+  opts.forEach(o=>o.disabled=true);
+  const c=document.getElementById('levelContent');
+  const nb=document.createElement('button'); nb.className='next-btn'; nb.style.marginTop='12px';
+  nb.textContent=levelIndex+1>=LEVEL_QS.length?'📊 See My Level →':'Next →';
+  nb.onclick=()=>{ levelIndex++; renderLevel(); };
+  c.appendChild(nb);
+}
+
+// ─── TOAST ────────────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+</script>
+
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').then(()=>console.log('SW ready'));
+  });
+}
+</script>
+
+</body>
+</html>
